@@ -2,3 +2,4 @@
 *.db
 system.log
 __pycache__/
+firebase_key.json
