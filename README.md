@@ -4,7 +4,6 @@ A working laboratory access control system that pairs an RFID card with an SMS o
 
 🎯 What it does
 Tap card → get SMS code → enter code → door opens.
-<img width="276" height="222" alt="image" src="https://github.com/user-attachments/assets/fe25d6db-e8d5-49df-a1e0-9626b8cc7f04" />
 
 
 📡 RFID scan via MFRC522 over SPI
