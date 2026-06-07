@@ -1,25 +1,29 @@
-🔐 Raspberry Pi 5 — RFID + OTP Two-Factor Door Access
+# 🔐 Raspberry Pi 5 — RFID + OTP Two-Factor Door Access
 
-A working laboratory access control system that pairs an RFID card with an SMS one-time passcode, logs every entry to the cloud, and physically unlocks a (simulated) door — all on a Raspberry Pi 5.
-
-🎯 What it does
-Tap card → get SMS code → enter code → door opens.
+> A working laboratory access control system that pairs an RFID card with an SMS one-time passcode, logs every entry to the cloud, and physically unlocks a (simulated) door — all on a Raspberry Pi 5.
 
 
-📡 RFID scan via MFRC522 over SPI
-📱 OTP via SMS (Twilio, valid for 30 seconds)
-🔐 TOTP verification (pyotp, same standard as Google Authenticator)
-🟢 Servo + LED physical actuation (red → green, rotates 90°)
-☁️ Firebase Realtime Database live cloud logging
-💾 SQLite offline backup — no data ever lost
-🌐 Live HTML dashboard — monitor access from any browser
-⚙️ Admin CLI for user management
-🔄 Auto-restart on reboot via crontab @reboot
+## 🎯 What it does
 
+**Tap card → get SMS code → enter code → door opens.**
 
-🏗️ Architecture
+- 📡 **RFID** scan via MFRC522 over SPI
+- 📱 **OTP via SMS** (Twilio, valid for 30 seconds)
+- 🔐 **TOTP verification** (`pyotp`, same standard as Google Authenticator)
+- 🟢 **Servo + LED** physical actuation (red → green, rotates 90°)
+- ☁️ **Firebase Realtime Database** live cloud logging
+- 💾 **SQLite** offline backup — no data ever lost
+- 🌐 **Live HTML dashboard** — monitor access from any browser
+- ⚙️ **Admin CLI** for user management
+- 🔄 **Auto-restart on reboot** via `crontab @reboot`
+
+---
+
+## 🏗️ Architecture
+
+```
   ┌────────┐    ┌──────┐    ┌──────────┐    ┌────────┐    ┌──────────┐
-  │  RFID  │───▶│ Pi 5│───▶│  Twilio  │───▶│  OTP  │───▶│ Servo + │
+  │  RFID  │───▶│ Pi 5 │───▶│  Twilio  │───▶│  OTP   │───▶│ Servo +  │
   │  Scan  │    │ Auth │    │ OTP SMS  │    │ Verify │    │   LED    │
   └────────┘    └──┬───┘    └──────────┘    └────────┘    └──────────┘
                    │
@@ -30,12 +34,29 @@ Tap card → get SMS code → enter code → door opens.
         └──────────┬──────────┘
                    ▼
            🌐 Live Dashboard
-Four clean layers: Edge (hardware) · Security (auth) · Data (dual storage) · Monitoring (dashboard)
+```
 
-🛠️ Tech Stack
-LayerTechnologyHardwareRaspberry Pi 5, MFRC522 RFID, SG90 servo, bicolour LEDLanguagePython 3Authenticationpyotp (TOTP, RFC 6238)SMSTwilio REST APIStorageSQLite (local) + Firebase Realtime Database (cloud)DashboardHTML + Firebase JS SDKSecretspython-dotenv + .gitignore protection
+**Four clean layers:** Edge (hardware) · Security (auth) · Data (dual storage) · Monitoring (dashboard)
 
-📁 Project Structure
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Hardware** | Raspberry Pi 5, MFRC522 RFID, SG90 servo, bicolour LED |
+| **Language** | Python 3 |
+| **Authentication** | `pyotp` (TOTP, RFC 6238) |
+| **SMS** | Twilio REST API |
+| **Storage** | SQLite (local) + Firebase Realtime Database (cloud) |
+| **Dashboard** | HTML + Firebase JS SDK |
+| **Secrets** | `python-dotenv` + `.gitignore` protection |
+
+---
+
+## 📁 Project Structure
+
+```
 ├── main.py            # Core authentication loop
 ├── manage_users.py    # Admin CLI (list / add / remove users)
 ├── add_user.py        # Standalone user registration
@@ -43,9 +64,14 @@ LayerTechnologyHardwareRaspberry Pi 5, MFRC522 RFID, SG90 servo, bicolour LEDLan
 ├── .env               # Twilio + Firebase secrets (gitignored)
 ├── firebase_key.json  # Service account key (gitignored)
 └── lab_access.db      # SQLite database
+```
 
-🚀 Quick Start
-bash# 1. Clone
+---
+
+## 🚀 Quick Start
+
+```bash
+# 1. Clone
 git clone https://github.com/thanhdat23102005/Raspberry-Pi-5-RFID-OTP-Door-Access-Control-System.git
 cd Raspberry-Pi-5-RFID-OTP-Door-Access-Control-System
 
@@ -71,24 +97,58 @@ python3 add_user.py
 
 # 7. Run the system
 python3 main.py
+```
 
-🧪 Tested Scenarios
-Test CaseExpectedResultValid RFID + correct OTPGreen LED, servo 90°, Firebase log✅ PASSValid RFID + wrong OTPRed flash ×3, denied log✅ PASSUnknown RFID cardInstant deny, no SMS sent✅ PASSExpired OTP (>30 sec)pyotp rejects, access denied✅ PASSFirebase loggingLive entry in dashboard✅ PASSSQLite offline logSaved locally on Pi✅ PASS
+---
 
-🔒 Security Highlights
+## 🧪 Tested Scenarios
 
-✅ Credentials in .env, never pushed to GitHub
-✅ Firebase service account JSON in .gitignore
-✅ Firebase rules: public read, authenticated write only
-✅ TOTP expires after 30 seconds
-✅ Unknown cards rejected before OTP is ever generated (saves SMS cost, prevents abuse)
-✅ Every event logged — granted and denied
+| Test Case | Expected | Result |
+|-----------|----------|--------|
+| Valid RFID + correct OTP | Green LED, servo 90°, Firebase log | ✅ PASS |
+| Valid RFID + wrong OTP | Red flash ×3, denied log | ✅ PASS |
+| Unknown RFID card | Instant deny, no SMS sent | ✅ PASS |
+| Expired OTP (>30 sec) | pyotp rejects, access denied | ✅ PASS |
+| Firebase logging | Live entry in dashboard | ✅ PASS |
+| SQLite offline log | Saved locally on Pi | ✅ PASS |
 
-🚧 Future Improvements
+---
 
-⌨️ Physical 4×4 keypad for OTP input
-📺 LCD status display
-🔋 UPS for outage resilience
-👤 Face recognition as 3rd factor
-📱 Mobile app for admins
-🏢 Multi-door scalability
+## 🔒 Security Highlights
+
+- ✅ Credentials in `.env`, never pushed to GitHub
+- ✅ Firebase service account JSON in `.gitignore`
+- ✅ Firebase rules: public read, **authenticated write only**
+- ✅ TOTP expires after 30 seconds
+- ✅ Unknown cards rejected **before** OTP is ever generated (saves SMS cost, prevents abuse)
+- ✅ Every event logged — granted **and** denied
+
+---
+
+## 💡 What I Learned
+
+1. **Trust the diagnostic, not the assumption.** Hours of "wiring is wrong" turned out to be a dead chip — the version register told me in seconds.
+2. **Redundancy is design, not paranoia.** SQLite + Firebase, two factors, `.env` + `.gitignore`.
+3. **Feedback is a gift.** One question — *"what happens if the Pi shuts down?"* — added Firebase, the dashboard, and auto-restart to the project.
+
+---
+
+## 🚧 Future Improvements
+
+- ⌨️ Physical 4×4 keypad for OTP input
+- 📺 LCD status display
+- 🔋 UPS for outage resilience
+- 👤 Face recognition as 3rd factor
+- 📱 Mobile app for admins
+- 🏢 Multi-door scalability
+
+---
+
+## 📸 Demo
+
+> Live demonstration video and screenshots available in the `/docs` folder.
+
+
+## 📄 License
+
+MIT — feel free to use, learn from, and build on this project.
