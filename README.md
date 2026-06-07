@@ -1,4 +1,4 @@
-<img width="704" height="399" alt="image" src="https://github.com/user-attachments/assets/cd2a0f7b-b086-49ad-8b12-f5342cbb954c" />🔐 Raspberry Pi 5 — RFID + OTP Two-Factor Door Access
+🔐 Raspberry Pi 5 — RFID + OTP Two-Factor Door Access
 
 A working laboratory access control system that pairs an RFID card with an SMS one-time passcode, logs every entry to the cloud, and physically unlocks a (simulated) door — all on a Raspberry Pi 5.
 
