@@ -146,9 +146,5 @@ python3 main.py
 
 ## 📸 Demo
 
-> Live demonstration video and screenshots available in the `/docs` folder.
+[![Watch the demo]] https://youtu.be/vndLqRPE23I
 
-
-## 📄 License
-
-MIT — feel free to use, learn from, and build on this project.
